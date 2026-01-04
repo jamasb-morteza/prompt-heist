@@ -23,7 +23,7 @@ return [
             'anthropic_beta' => env('ANTHROPIC_BETA', null),
         ],
         'ollama' => [
-            'url' => env('OLLAMA_URL', 'http://localhost:11434'),
+            'url' => env('OLLAMA_URL', 'http://192.168.50.42:7869/v1'),
         ],
         'mistral' => [
             'api_key' => env('MISTRAL_API_KEY', ''),

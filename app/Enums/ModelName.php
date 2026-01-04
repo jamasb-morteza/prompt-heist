@@ -8,8 +8,10 @@ use Prism\Prism\Enums\Provider;
 
 enum ModelName: string
 {
-    case GPT_5_MINI = 'gpt-5-mini';
-    case GPT_5_NANO = 'gpt-5-nano';
+    case GPT_OSS_LATEST = 'gpt-oss:latest';
+    case GEMMA3_12B = 'gemma3:12b';
+    case QWEN25_CODER_14B = 'qwen2.5-coder:14b';
+    case QWEN25_CODER_7B = 'qwen2.5-coder:7b';
 
     /**
      * @return array{id: string, name: string, description: string, provider: string}[]
@@ -17,7 +19,7 @@ enum ModelName: string
     public static function getAvailableModels(): array
     {
         return array_map(
-            fn (ModelName $model): array => $model->toArray(),
+            fn(ModelName $model): array => $model->toArray(),
             self::cases()
         );
     }
@@ -25,23 +27,26 @@ enum ModelName: string
     public function getName(): string
     {
         return match ($this) {
-            self::GPT_5_MINI => 'GPT-5 mini',
-            self::GPT_5_NANO => 'GPT-5 Nano',
+            self::GPT_OSS_LATEST => 'GPT-OSS Latest',
+            self::GEMMA3_12B => 'GEMMA3 12b',
+            default => $this->value,
         };
     }
 
     public function getDescription(): string
     {
         return match ($this) {
-            self::GPT_5_MINI => 'Cheapest model, best for smarter tasks',
-            self::GPT_5_NANO => 'Cheapest model, best for simpler tasks',
+            self::GPT_OSS_LATEST => 'Cheapest model, best for smarter tasks',
+            self::GEMMA3_12B => 'Cheapest model, best for simpler tasks',
+            default => $this->value,
         };
     }
 
     public function getProvider(): Provider
     {
+        return Provider::Ollama;
         return match ($this) {
-            self::GPT_5_MINI, self::GPT_5_NANO => Provider::OpenAI
+            self::GPT_OSS_LATEST, self::GEMMA3_12B => Provider::Ollama
         };
     }
 

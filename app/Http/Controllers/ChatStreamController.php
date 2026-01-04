@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use Generator;
+use Prism\Prism\Enums\Provider;
 use Throwable;
 use App\Models\Chat;
 use Prism\Prism\Prism;
@@ -24,7 +25,7 @@ final class ChatStreamController extends Controller
     public function __invoke(ChatStreamRequest $request, Chat $chat): StreamedResponse
     {
         $userMessage = $request->string('message')->trim()->value();
-        $model = $request->enum('model', ModelName::class, ModelName::GPT_5_NANO);
+        $model = $request->enum('model', ModelName::class, ModelName::GEMMA3_12B);
 
         $chat->messages()->create([
             'role' => 'user',
@@ -45,7 +46,7 @@ final class ChatStreamController extends Controller
             try {
                 $response = Prism::text()
                     ->withSystemPrompt(view('prompts.system'))
-                    ->using($model->getProvider(), $model->value)
+                    ->using(Provider::Ollama, 'gpt-oss:latest')
                     ->withMessages($messages)
                     ->asStream();
 
@@ -74,24 +75,24 @@ final class ChatStreamController extends Controller
                         $parts['thinking'] .= $event->delta;
                     }
 
-                    yield json_encode($eventData)."\n";
+                    yield json_encode($eventData) . "\n";
                 }
 
                 if ($parts['text'] !== '' || $parts['thinking'] !== '') {
                     $chat->messages()->create([
                         'role' => 'assistant',
-                        'parts' => array_filter($parts, fn ($value) => $value !== ''),
+                        'parts' => array_filter($parts, fn($value) => $value !== ''),
                         'attachments' => '[]',
                     ]);
                     $chat->touch();
                 }
 
             } catch (Throwable $throwable) {
-                Log::error("Chat stream error for chat $chat->id: ".$throwable->getMessage());
+                Log::error("Chat stream error for chat $chat->id: " . $throwable->getMessage(), [$throwable->getTrace()]);
                 yield json_encode([
-                    'eventType' => 'error',
-                    'content' => 'Stream failed',
-                ])."\n";
+                        'eventType' => 'error',
+                        'content' => 'Stream failed',
+                    ]) . "\n";
             }
         });
     }
@@ -101,7 +102,7 @@ final class ChatStreamController extends Controller
         return $chat->messages()
             ->orderBy('created_at')
             ->get()
-            ->map(fn (Message $message): UserMessage|AssistantMessage => match ($message->role) {
+            ->map(fn(Message $message): UserMessage|AssistantMessage => match ($message->role) {
                 'user' => new UserMessage(content: $message->parts['text'] ?? ''),
                 'assistant' => new AssistantMessage(content: $message->parts['text'] ?? ''),
             })

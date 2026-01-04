@@ -79,7 +79,7 @@ describe('ChatController', function (): void {
             $data = [
                 'message' => 'Test chat message',
                 'visibility' => 'private',
-                'model' => ModelName::GPT_5_NANO->value,
+                'model' => ModelName::GEMMA3_12B->value,
             ];
 
             $response = $this->post(route('chats.store'), $data);
@@ -104,7 +104,7 @@ describe('ChatController', function (): void {
             $data = [
                 'message' => 'Test message',
                 'visibility' => 'invalid',
-                'model' => ModelName::GPT_5_MINI->value,
+                'model' => ModelName::GPT_OSS_LATEST->value,
             ];
 
             $response = $this->post(route('chats.store'), $data);

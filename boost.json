@@ -1,9 +1,11 @@
 {
-  "agents": [
-    "claude_code"
-  ],
-  "editors": [
-    "claude_code"
-  ],
-  "guidelines": []
+    "agents": [
+        "claude_code"
+    ],
+    "editors": [
+        "claude_code"
+    ],
+    "guidelines": [
+        "prism-php/prism"
+    ]
 }

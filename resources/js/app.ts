@@ -1,3 +1,8 @@
+import { configureEcho } from '@laravel/echo-vue';
+
+configureEcho({
+    broadcaster: 'reverb',
+});
 import type { DefineComponent } from 'vue'
 
 import { createInertiaApp } from '@inertiajs/vue3'
